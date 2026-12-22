@@ -2,6 +2,7 @@ import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
+import { announceSave, enableLive, isSave } from './live';
 
 type DrizzleDb = ReturnType<typeof drizzle>;
 
@@ -26,6 +27,17 @@ function createDb(): DrizzleDb {
   // Without a listener, an idle connection dropped by the server (e.g. a
   // database restart) would crash the whole process.
   pool.on('error', e => console.error('Postgres pool:', e.message));
+
+  // Live updates: every save goes through here, so this is where open pages
+  // get told (lib/live.ts).
+  enableLive();
+  const query = pool.query.bind(pool) as (...args: unknown[]) => Promise<{ rowCount: number | null }>;
+  pool.query = ((...args: unknown[]) => {
+    const running = query(...args);
+    const text = typeof args[0] === 'string' ? args[0] : (args[0] as { text?: string })?.text ?? '';
+    running.then(r => { if (isSave(text, r?.rowCount)) announceSave(); }, () => {});
+    return running;
+  }) as typeof pool.query;
   return drizzlePg(pool) as unknown as DrizzleDb;
 }
 

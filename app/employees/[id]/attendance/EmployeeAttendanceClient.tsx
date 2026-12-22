@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import { usePageState } from "@/lib/usePageState";
 import Link from "next/link";
 import { downloadCSV } from "@/lib/csv";
@@ -40,9 +41,9 @@ export default function EmployeeAttendanceClient({ employee, backHref }: { emplo
 
   // Only the newest request may fill the list (a restored date range starts a second one straight away).
   const fetchSeq = useRef(0);
-  const fetchRows = useCallback(async () => {
+  const fetchRows = useCallback(async (quiet?: boolean) => {
     const mine = ++fetchSeq.current;
-    setLoading(true);
+    if (quiet !== true) setLoading(true);
     try {
       const p = new URLSearchParams({ from, to, employeeId: String(employee.id) });
       const res = await fetch(`/api/attendance?${p}`);
@@ -52,6 +53,7 @@ export default function EmployeeAttendanceClient({ employee, backHref }: { emplo
   }, [from, to, employee.id]);
 
   useEffect(() => { fetchRows(); }, [fetchRows]);
+  useLiveReload(() => fetchRows(true));
 
   // Newest date first is the default; the sort dropdown re-orders it, the search narrows it.
   const sorted = (() => {

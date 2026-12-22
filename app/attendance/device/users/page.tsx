@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import Link from "next/link";
 import { useCanEdit, ViewOnlyNotice } from "@/components/MeProvider";
 
@@ -100,6 +101,7 @@ export default function DeviceUsersPage() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  useLiveReload(load);
 
   const empById = useMemo(() => new Map(emps.map(e => [e.id, e])), [emps]);
   // employee id -> the device user it's linked to, per device.

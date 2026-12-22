@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import Link from "next/link";
 
 // Live view of the biometric device feed: device health from the bridge's
@@ -90,6 +91,7 @@ export default function DeviceLogPage() {
   useEffect(() => { seen.current = null; }, [date, user]);
 
   useEffect(() => { load(); }, [load]);
+  useLiveReload(load);
 
   // Schedule the next reload for just after the earliest expected sync. Each
   // load updates `log`, which schedules the one after.

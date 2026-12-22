@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import { usePageState } from "@/lib/usePageState";
 import Link from "next/link";
 import { useCanEdit, ViewOnlyNotice } from "@/components/MeProvider";
@@ -130,24 +131,41 @@ export default function AttendancePage() {
     finally { setOffBusy(false); }
   };
 
-  const fetchData = useCallback(async (d: string) => {
-    setLoading(true);
-    setError(null);
+  const dateRef = useRef(date);
+  useEffect(() => { dateRef.current = date; }, [date]);
+  // quiet: a live update. The order on screen stays, and a time or note typed
+  // for someone who isn't marked yet (so not saved) is kept.
+  const fetchData = useCallback(async (d: string, quiet = false) => {
+    if (!quiet) { setLoading(true); setError(null); }
     try {
       const res = await fetch(`/api/attendance?date=${d}`);
       const data = await res.json();
       if (data.error) throw new Error(data.error);
+      if (quiet) {
+        if (dateRef.current !== d) return;
+        setRows(prev => {
+          const mine = new Map(prev.filter(r => !r.status).map(r => [r.id, r]));
+          return (data.rows as Row[]).map(r => {
+            const m = r.status ? undefined : mine.get(r.id);
+            return m ? { ...r, checkIn: m.checkIn, checkOut: m.checkOut, notes: m.notes } : r;
+          });
+        });
+        setClosed(data.closed);
+        return;
+      }
       setRows(data.rows);
       setClosed(data.closed);
       setLoadVersion(v => v + 1);
     } catch (e: any) {
-      setError(e.message);
+      if (!quiet) setError(e.message);
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, []);
 
   useEffect(() => { fetchData(date); }, [date, fetchData]);
+  const [deviceReloads, setDeviceReloads] = useState(0);
+  useLiveReload(() => { fetchData(date, true); setDeviceReloads(n => n + 1); });
 
   // Fingerprint device punches for the day, by employee. Optional: if it
   // fails, the page works exactly as before.
@@ -164,7 +182,7 @@ export default function AttendancePage() {
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [date]);
+  }, [date, deviceReloads]);
   const deviceFor = (id: number) => (device?.date === date ? device.byEmp.get(id) : undefined);
 
   const updateRow = (id: number, patch: Partial<Row>) =>
@@ -539,7 +557,7 @@ export default function AttendancePage() {
         ) : view.length === 0 ? (
           <div className="empty">No employee matches “{query}”.</div>
         ) : (
-          <table>
+          <table data-live-hold>
             <thead>
               <tr>
                 <th style={{ width: 50 }}></th>

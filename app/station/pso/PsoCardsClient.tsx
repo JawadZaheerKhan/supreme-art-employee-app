@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { CustodyRow, PsoRow } from "@/lib/fleetServer";
@@ -62,8 +63,8 @@ export default function PsoCardsClient({
   const [fuelFor, setFuelFor] = useState<number | null>(null);
   const [saved, setSaved] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (quiet?: boolean) => {
+    if (quiet !== true) setLoading(true);
     try {
       const res = await fetch("/api/fleet/cards", { cache: "no-store" });
       const j = await res.json();
@@ -73,6 +74,7 @@ export default function PsoCardsClient({
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useLiveReload(() => load(true));
 
   const out = cards.filter(c => c.out);
 

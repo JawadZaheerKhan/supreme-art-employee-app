@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import { usePageState } from "@/lib/usePageState";
 import EditCell from "../EditCell";
 import { rs } from "@/lib/pso";
@@ -38,6 +39,7 @@ export default function TopupsPanel({ readOnly, canDelete }: { readOnly: boolean
     } catch (e: any) { setErr(e.message); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useLiveReload(load);
 
   const cardById = useMemo(() => new Map(cards.map(c => [c.id, c])), [cards]);
   const shown = useMemo(() => (rows ?? []).filter(r =>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import PageTabs from "../PageTabs";
@@ -47,6 +48,7 @@ export default function OutTabs({ tab: initialTab, tabs: allowed = { out: true, 
       .finally(() => { if (!cancelled) setTicketsLoading(false); });
     return () => { cancelled = true; };
   }, [reloads, allowed.out]);
+  useLiveReload(() => setReloads(n => n + 1));
   const pending = tickets?.filter(t => t.status === "pending" && t.kind !== "still-out").length ?? "";
 
   return (

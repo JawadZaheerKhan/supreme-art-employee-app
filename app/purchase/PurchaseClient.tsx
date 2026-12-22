@@ -112,6 +112,9 @@ export default function PurchaseClient({ initialRows }: { initialRows: RawPr[] }
   const canDeletePr   = useCanEdit("purchase.delete");
   const canHodApprove  = useCanEdit("purchase.hr-approve");
   const [rows, setRows] = useState<PrRow[]>(initialRows.map(normalize));
+  // A live update (or router.refresh) brings a new list: show it.
+  const [shownInitial, setShownInitial] = useState(initialRows);
+  if (shownInitial !== initialRows) { setShownInitial(initialRows); setRows(initialRows.map(normalize)); }
   const [q, setQ] = usePageState("q", "");
   const [dept, setDept] = usePageState("dept", "");
   const [cat, setCat] = usePageState("cat", "");

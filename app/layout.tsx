@@ -7,6 +7,7 @@ import PrintWatermark from "@/components/PrintWatermark";
 import PrintTextareas from "@/components/PrintTextareas";
 import { MeProvider } from "@/components/MeProvider";
 import NavRecorder from "@/components/NavRecorder";
+import LiveUpdates from "@/components/LiveUpdates";
 import ResponsiveTables from "@/components/ResponsiveTables";
 import TestEnvBanner from "@/components/TestEnvBanner";
 import { APP_NAME, TEST_APP_NAME, appEnv } from "@/lib/appEnv";
@@ -40,6 +41,7 @@ export default function RootLayout({
         <MeProvider>
           {isTest && <TestEnvBanner />}
           <NavRecorder />
+          <LiveUpdates />
           <ResponsiveTables />
           <AppIntro />
           <PrintWatermark />

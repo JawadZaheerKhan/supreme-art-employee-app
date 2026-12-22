@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import { usePageState } from "@/lib/usePageState";
 import Link from "next/link";
 import { downloadCSV } from "@/lib/csv";
@@ -53,9 +54,9 @@ export default function LeaveHistoryClient({
 
   // Only the newest request may fill the list (a restored date range starts a second one straight away).
   const fetchSeq = useRef(0);
-  const fetchRows = useCallback(async () => {
+  const fetchRows = useCallback(async (quiet?: boolean) => {
     const mine = ++fetchSeq.current;
-    setLoading(true);
+    if (quiet !== true) setLoading(true);
     try {
       const p = new URLSearchParams();
       if (from) p.set("from", from);
@@ -68,6 +69,7 @@ export default function LeaveHistoryClient({
   }, [from, to, status]);
 
   useEffect(() => { fetchRows(); }, [fetchRows]);
+  useLiveReload(() => fetchRows(true));
 
   const empById = new Map(employees.map(e => [e.id, e]));
   const typeById = new Map(leaveTypes.map(t => [t.id, t]));

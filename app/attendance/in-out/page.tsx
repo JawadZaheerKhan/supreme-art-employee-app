@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import Link from "next/link";
 import type { DeviceDayRow } from "@/app/api/attendance/device-day/route";
 import { DUPLICATE_WINDOW_SECONDS, MAX_SHIFT_HOURS } from "@/lib/deviceAttendance";
@@ -64,6 +65,8 @@ export default function InOutPage() {
     setLoading(true);
     setReloads(n => n + 1);
   }, []);
+
+  useLiveReload(() => setReloads(n => n + 1));
 
   useEffect(() => {
     const onShow = () => {

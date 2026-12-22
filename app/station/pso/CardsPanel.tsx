@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import TopupHistory from "./TopupHistory";
 import { balanceState, BALANCE_COLOR, rs } from "@/lib/pso";
 
@@ -41,17 +42,18 @@ export default function CardsPanel({ vehicles, readOnly, canDelete = false, onCh
   const [money, setMoney] = useState<{ cardId: number; kind: "opening" | "topup"; date: string; amount: string; refNo: string } | null>(null);
   const [historyFor, setHistoryFor] = useState<number | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (quiet?: boolean) => {
+    if (quiet !== true) setLoading(true);
     try {
       const res = await fetch("/api/fleet/cards", { cache: "no-store" });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || "Could not load cards");
-      setList(j.cards); setLowLevel(j.lowLevel); setLowDraft(String(j.lowLevel)); setErr("");
+      setList(j.cards); setLowLevel(j.lowLevel); if (quiet !== true) setLowDraft(String(j.lowLevel)); setErr("");
     } catch (e: any) { setErr(e.message); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useLiveReload(() => load(true));
 
   const openAdd = () => { setForm({ ...BLANK }); setErr(""); setFormOpen(true); };
   const closeForm = () => { setForm({ ...BLANK }); setErr(""); setFormOpen(false); };

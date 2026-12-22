@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import EditCell from "../EditCell";
 import { rs } from "@/lib/pso";
 
@@ -23,6 +24,7 @@ export default function TopupHistory({ cardId, readOnly, canDelete, onChanged }:
     } catch (e: any) { setErr(e.message); }
   }, [cardId]);
   useEffect(() => { load(); }, [load]);
+  useLiveReload(load);
 
   const save = async (id: number, patch: Record<string, unknown>): Promise<boolean> => {
     setErr("");

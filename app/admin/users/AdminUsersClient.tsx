@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import { SearchBox, SortBy, type SortOption } from "@/components/ListControls";
 import { cmpText, matchesQuery } from "@/lib/listTools";
 import { usePageState } from "@/lib/usePageState";
@@ -51,8 +52,8 @@ export default function AdminUsersClient({ currentUserId }: { currentUserId: num
   const [iRole, setIRole] = useState<Role>("hr");
   const [adding, setAdding] = useState(false);
 
-  async function refresh() {
-    setLoading(true);
+  async function refresh(quiet = false) {
+    if (!quiet) setLoading(true);
     const r = await fetch("/api/users");
     if (!r.ok) { setError("Failed to load users"); setLoading(false); return; }
     const d = await r.json();
@@ -68,6 +69,7 @@ export default function AdminUsersClient({ currentUserId }: { currentUserId: num
     } catch { /* keep whatever we have */ }
   }
   useEffect(() => { refresh(); loadRoles(); }, []);
+  useLiveReload(() => refresh(true));
 
   const colorFor = (role: string) => roleList.find(r => r.key === role)?.color || FALLBACK_COLOR;
   const labelFor = (role: string) => roleList.find(r => r.key === role)?.label || role;

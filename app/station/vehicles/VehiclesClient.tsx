@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
+import { useLiveReload } from "@/lib/useLiveReload";
 import { usePageState } from "@/lib/usePageState";
 import DriverPoolPanel from "./DriverPoolPanel";
 import { VEHICLE_TYPES, VEHICLE_TYPE_LABEL } from "@/lib/fleet";
@@ -59,8 +60,8 @@ export default function VehiclesClient({ drivers, readOnly, canDelete = false }:
     return d ? `${d.employeeId} — ${d.firstName} ${d.lastName}` : "—";
   };
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (quiet?: boolean) => {
+    if (quiet !== true) setLoading(true);
     try {
       const res = await fetch("/api/fleet/vehicles", { cache: "no-store" });
       const j = await res.json();
@@ -71,6 +72,7 @@ export default function VehiclesClient({ drivers, readOnly, canDelete = false }:
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useLiveReload(() => load(true));
 
   const hasEmployee = (id: number) => form.drivers.some(d => d.employeeId === id);
 
@@ -493,6 +495,7 @@ function OilHistory({ vehicleId, vehicleNo, canDelete, canReverse, onChanged }: 
     } catch (e: any) { setErr(e.message); }
   }, [vehicleId]);
   useEffect(() => { load(); }, [load]);
+  useLiveReload(load);
 
   const remove = async (c: Change, reverse = false) => {
     const what = `the oil change of ${c.date} at ${c.meterKm.toLocaleString("en-PK")} km on ${vehicleNo}`;

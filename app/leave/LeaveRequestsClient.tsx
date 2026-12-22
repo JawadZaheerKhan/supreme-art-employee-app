@@ -43,6 +43,9 @@ export default function LeaveRequestsClient({ initial, employees, leaveTypes, ac
   const canDecide = useCanEdit("forms.approve");
   const canDelete = useCanEdit("forms.delete");
   const [requests, setRequests] = useState<Req[]>(initial);
+  // A live update (or router.refresh) brings a new list: show it.
+  const [shownInitial, setShownInitial] = useState(initial);
+  if (shownInitial !== initial) { setShownInitial(initial); setRequests(initial); }
   const [query, setQuery] = usePageState("q", "");
   const [sort, setSort] = usePageState<ReqSort>("sort", "recent");
 
