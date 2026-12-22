@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { GOOGLE_AUTH_URL, OAUTH_STATE_COOKIE, googleConfigured, redirectUri } from "@/lib/google";
+import { GOOGLE_AUTH_URL, OAUTH_STATE_COOKIE, googleConfigured, publicUrl, redirectUri } from "@/lib/google";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const next = safeNext(url.searchParams.get("next"));
 
   if (!googleConfigured()) {
-    return NextResponse.redirect(new URL("/login?error=not_configured", req.url));
+    return NextResponse.redirect(publicUrl(req, "/login?error=not_configured"));
   }
 
   // CSRF state; we tuck `next` alongside it so the callback can restore it.

@@ -29,6 +29,12 @@ export function originFromRequest(req: Request): string {
   return `${proto}://${host}`;
 }
 
+/** An address on this site as the visitor sees it. In a container req.url is
+ *  the server's own address (localhost:3000), so redirects can't use it. */
+export function publicUrl(req: Request, path: string): URL {
+  return new URL(path, originFromRequest(req));
+}
+
 export function redirectUri(req: Request): string {
   return `${originFromRequest(req)}/api/auth/google/callback`;
 }

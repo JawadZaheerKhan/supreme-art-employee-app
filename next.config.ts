@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Off Vercel (the Docker image, see Dockerfile) build a self-contained
+  // server in .next/standalone. Vercel has its own packaging.
+  output: process.env.VERCEL ? undefined : "standalone",
+  // Client components reach lib/db through shared helper files; keep the
+  // Postgres driver (Node only) out of their bundles.
+  turbopack: { resolveAlias: { pg: { browser: "./lib/pgBrowserStub.ts" } } },
   images: {
     // Vercel Blob storage — allow next/image to optimize/resize uploaded photos.
     remotePatterns: [

@@ -8,13 +8,13 @@ import {
   bootstrapOwnerEmail,
   exchangeCodeForProfile,
   googleConfigured,
-  redirectUri,
+  publicUrl, redirectUri,
 } from "@/lib/google";
 
 export const dynamic = "force-dynamic";
 
 function loginRedirect(req: NextRequest, error: string) {
-  const res = NextResponse.redirect(new URL(`/login?error=${error}`, req.url));
+  const res = NextResponse.redirect(publicUrl(req, `/login?error=${error}`));
   res.cookies.delete(OAUTH_STATE_COOKIE);
   return res;
 }
@@ -84,7 +84,7 @@ export async function GET(req: NextRequest) {
   }
 
   const token = await createSession(userId);
-  const res = NextResponse.redirect(new URL(next, req.url));
+  const res = NextResponse.redirect(publicUrl(req, next));
   res.cookies.set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
