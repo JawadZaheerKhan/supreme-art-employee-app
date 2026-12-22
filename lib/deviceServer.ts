@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { setupOnce } from "@/lib/setupOnce";
 
 // Server-only helpers for the biometric device feed. The bridge program on the
 // factory LAN pulls punches off the ZKTeco device and POSTs them here with a
@@ -9,9 +10,8 @@ import { db } from "@/lib/db";
 
 // Idempotently create the device tables. Called before any read/write that
 // touches them, so production self-migrates on deploy without a manual step.
-let tablesEnsured = false;
-export async function ensureDeviceTables() {
-  if (tablesEnsured) return;
+export const ensureDeviceTables = () => setupOnce("ensureDeviceTables", createDeviceTables);
+async function createDeviceTables() {
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS attendance_devices (
       serial varchar(40) PRIMARY KEY,
@@ -56,7 +56,6 @@ export async function ensureDeviceTables() {
   await db.execute(sql`CREATE INDEX IF NOT EXISTS device_punches_punched_at_idx ON device_punches (punched_at)`);
   // An employee can be linked to at most one user per device.
   await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS attendance_device_users_employee_uq ON attendance_device_users (device_serial, employee_id) WHERE employee_id IS NOT NULL`);
-  tablesEnsured = true;
 }
 
 // Returns a response to send back when the request isn't from the bridge, or

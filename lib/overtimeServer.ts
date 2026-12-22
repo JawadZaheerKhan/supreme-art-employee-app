@@ -1,12 +1,12 @@
 import { db } from "@/lib/db";
 import { overtime } from "@/lib/schema";
 import { and, gte, lte, eq, sql } from "drizzle-orm";
+import { setupOnce } from "@/lib/setupOnce";
 
 // Self-provision the overtime table (same pattern as the procurement/station
 // tables) so production migrates on first use without a manual step.
-let ensured = false;
-export async function ensureOvertimeTable() {
-  if (ensured) return;
+export const ensureOvertimeTable = () => setupOnce("ensureOvertimeTable", createOvertimeTable);
+async function createOvertimeTable() {
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS overtime (
       id serial PRIMARY KEY,
@@ -18,7 +18,6 @@ export async function ensureOvertimeTable() {
       UNIQUE(employee_id, date)
     )
   `);
-  ensured = true;
 }
 
 export interface OvertimeRow { employeeId: number; date: string; hours: number }

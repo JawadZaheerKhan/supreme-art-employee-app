@@ -3,6 +3,7 @@
 // constants + types used by both the API routes and the client form.
 import { sql } from "drizzle-orm";
 import { db } from "./db";
+import { setupOnce } from "./setupOnce";
 
 // Where in the production flow the non-conformance was spotted. Free text is
 // still allowed — these just populate the datalist.
@@ -132,9 +133,8 @@ export const CAPA_DOC_NO = "QMR/QR/004";
 
 // Idempotent runtime migration — same approach as ensureProcurementTables(),
 // so a fresh deployment doesn't need a manual migration step.
-let ensured = false;
-export async function ensureCapaTable() {
-  if (ensured) return;
+export const ensureCapaTable = () => setupOnce("ensureCapaTable", createCapaTable);
+async function createCapaTable() {
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS capa_reports (
       id serial PRIMARY KEY,
@@ -155,5 +155,4 @@ export async function ensureCapaTable() {
   // Added later: customer / internal. Every CAPA before it was a customer one.
   await db.execute(sql`ALTER TABLE capa_reports ADD COLUMN IF NOT EXISTS capa_type varchar(20) NOT NULL DEFAULT 'customer'`);
   await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS capa_reports_year_seq_uidx ON capa_reports(year, seq)`);
-  ensured = true;
 }

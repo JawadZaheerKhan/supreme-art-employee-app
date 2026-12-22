@@ -3,6 +3,7 @@
 import { sql, eq, ilike, max } from "drizzle-orm";
 import { db } from "./db";
 import { grns, purchaseOrders, suppliers } from "./schema";
+import { setupOnce } from "./setupOnce";
 
 export type Stage = "demand" | "po" | "grn" | "inspection";
 
@@ -594,9 +595,8 @@ export function fmtDate(d: string | null | undefined): string {
 
 // Idempotently create the three tables — lets production self-migrate on first
 // use, since the prod DB URL isn't available locally.
-let ensured = false;
-export async function ensureProcurementTables() {
-  if (ensured) return;
+export const ensureProcurementTables = () => setupOnce("ensureProcurementTables", createProcurementTables);
+async function createProcurementTables() {
   // All of this runs in ONE round-trip. Issued as separate statements it cost
   // ~5s per request against Neon, which showed up as laggy buttons — every
   // procurement page and API call waits on it.
@@ -807,5 +807,4 @@ DO $$ BEGIN
     INSERT INTO procurement_migrations(key) VALUES ('po_received_from_grr_v1');
   END IF;
 END $$;`);
-  ensured = true;
 }

@@ -2,14 +2,13 @@ import { db } from "@/lib/db";
 import { stationLeaves, employees } from "@/lib/schema";
 import { and, gte, lte, isNotNull, isNull, eq, desc, sql } from "drizzle-orm";
 import { SHIFT_END } from "@/lib/attendance";
+import { setupOnce } from "@/lib/setupOnce";
 
 // Idempotently add the punch-out reason column. Called before any read/write
 // that touches it, so production self-migrates on deploy without a manual step.
-let reasonColumnEnsured = false;
-export async function ensureStationReasonColumn() {
-  if (reasonColumnEnsured) return;
+export const ensureStationReasonColumn = () => setupOnce("ensureStationReasonColumn", createStationReasonColumn);
+async function createStationReasonColumn() {
   await db.execute(sql`ALTER TABLE station_leaves ADD COLUMN IF NOT EXISTS reason varchar(200)`);
-  reasonColumnEnsured = true;
 }
 
 // Auto-close trips left open past the day they started: stamp the punch-in at

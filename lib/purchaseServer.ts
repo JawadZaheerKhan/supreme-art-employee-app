@@ -1,17 +1,16 @@
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
 import { parsePrItems, prItemsTotal, type PrItem } from "@/lib/purchase";
+import { setupOnce } from "@/lib/setupOnce";
 
 // Idempotently add the multi-item columns. Called before any read/write that
 // touches them, so production self-migrates on deploy without a manual step.
-let ensured = false;
-export async function ensurePurchaseColumns() {
-  if (ensured) return;
+export const ensurePurchaseColumns = () => setupOnce("ensurePurchaseColumns", createPurchaseColumns);
+async function createPurchaseColumns() {
   await db.execute(sql`DO $$ BEGIN
     ALTER TABLE purchase_requisitions ADD COLUMN IF NOT EXISTS items text NOT NULL DEFAULT '[]';
     ALTER TABLE purchase_requisitions ADD COLUMN IF NOT EXISTS received_date date;
   END $$;`);
-  ensured = true;
 }
 
 // Turn a request body into the columns we persist. Accepts either the new

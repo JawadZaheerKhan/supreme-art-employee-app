@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "./db";
+import { setupOnce } from "./setupOnce";
 
 // Fleet's tables create themselves on first use, the way procurement's and
 // CAPA's do: production's schema can't be migrated by hand from a developer
@@ -14,9 +15,8 @@ import { db } from "./db";
 // exist yet throws, and a failed read is how the store once rendered itself
 // empty — parts, quantities and totals all zero, looking exactly like deleted
 // data.
-let ensured = false;
-export async function ensureFleetSchema() {
-  if (ensured) return;
+export const ensureFleetSchema = () => setupOnce("ensureFleetSchema", createFleetSchema);
+async function createFleetSchema() {
   await db.execute(sql`
 DO $$ BEGIN
   CREATE TABLE IF NOT EXISTS vehicles (
@@ -286,7 +286,6 @@ DO $$ BEGIN
     ON vehicle_drivers (LOWER(name)) WHERE vehicle_id IS NULL AND employee_id IS NULL;
 END $$;
   `);
-  ensured = true;
 }
 
 export const VEHICLE_TYPES = ["car", "van", "bike", "truck", "other"] as const;

@@ -1,15 +1,14 @@
 import { db } from "@/lib/db";
 import { employees } from "@/lib/schema";
 import { sql } from "drizzle-orm";
+import { setupOnce } from "@/lib/setupOnce";
 
 // `exit_reason` is self-provisioned (not in the Drizzle schema) so the many
 // `select().from(employees)` star-selects across the app are unaffected — we
 // only touch it through the helpers below.
-let ensured = false;
-export async function ensureEmployeeColumns() {
-  if (ensured) return;
+export const ensureEmployeeColumns = () => setupOnce("ensureEmployeeColumns", createEmployeeColumns);
+async function createEmployeeColumns() {
   await db.execute(sql`ALTER TABLE employees ADD COLUMN IF NOT EXISTS exit_reason text`);
-  ensured = true;
 }
 
 // employeeId → exit reason, for employees that have one recorded.

@@ -11,6 +11,7 @@ import { buildMoves } from "@/lib/deviceAttendance";
 import { findDeviceTrips, type DeviceTripKind } from "@/lib/deviceTrips";
 import { karachiNow } from "@/lib/gateTime";
 import { SHIFT_END } from "@/lib/attendance";
+import { setupOnce } from "@/lib/setupOnce";
 
 // How far back tickets are looked for.
 export const DEVICE_TRIP_DAYS = 7;
@@ -18,9 +19,8 @@ export const DEVICE_TRIP_DAYS = 7;
 const PIN_MATCH_MINUTES = 15;
 const DAY_MS = 86_400_000;
 
-let ensured = false;
-export async function ensureDeviceTripsTable() {
-  if (ensured) return;
+export const ensureDeviceTripsTable = () => setupOnce("ensureDeviceTripsTable", createDeviceTripsTable);
+async function createDeviceTripsTable() {
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS station_device_trips (
       id serial PRIMARY KEY,
@@ -37,7 +37,6 @@ export async function ensureDeviceTripsTable() {
     )
   `);
   await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS station_device_trips_emp_out_uq ON station_device_trips (employee_id, out_at)`);
-  ensured = true;
 }
 
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
