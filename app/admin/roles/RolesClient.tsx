@@ -187,15 +187,12 @@ export default function RolesClient() {
 
   return (
     <div className="fade-up">
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
-        <div style={{ flex: 1, minWidth: 240 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Access Register</h1>
-          <p className="acc-reg-dek">
-            Who can open each section and use each of its buttons. <b>Click a side of a switch</b> to change it —
-            it saves straight away. The Owner (Super Admin) always has everything.
-          </p>
-        </div>
-        <button onClick={() => setShowNew(v => !v)} className="btn btn-restricted" style={{ whiteSpace: "nowrap" }}>
+      <div className="acc-reg-legend">
+        <span><i className="acc-swatch acc-swatch-tg allow" /> <b>Edit</b> — open it and use it (a report: <b>View</b>)</span>
+        <span><i className="acc-swatch acc-swatch-tg partial" /> <b>View</b> — open it, look only</span>
+        <span><i className="acc-swatch acc-swatch-tg deny" /> <b>Hide</b> — not shown at all</span>
+        <span>Buttons are <b>Edit</b> or <b>Hide</b>; reports and pages <b>View</b> or <b>Hide</b>.</span>
+        <button onClick={() => setShowNew(v => !v)} className="btn btn-restricted" style={{ whiteSpace: "nowrap", marginLeft: "auto" }}>
           {showNew ? "✕ Close" : "＋ New role"}
         </button>
       </div>
@@ -224,13 +221,6 @@ export default function RolesClient() {
           </span>
         </form>
       )}
-
-      <div className="acc-reg-legend">
-        <span><i className="acc-swatch acc-swatch-tg allow" /> <b>Edit</b> — open it and use it (a report: <b>View</b>)</span>
-        <span><i className="acc-swatch acc-swatch-tg partial" /> <b>View</b> — open it, look only</span>
-        <span><i className="acc-swatch acc-swatch-tg deny" /> <b>Hide</b> — not shown at all</span>
-        <span>Buttons are <b>Edit</b> or <b>Hide</b>; reports and pages <b>View</b> or <b>Hide</b>.</span>
-      </div>
 
       {error && <div role="alert" style={{ color: "#7C1F1F", fontSize: 13, marginBottom: 10 }}>{error}</div>}
 

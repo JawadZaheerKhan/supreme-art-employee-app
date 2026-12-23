@@ -2,7 +2,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { DeviceDayRow } from "@/app/api/attendance/device-day/route";
-import { DUPLICATE_WINDOW_SECONDS, MAX_SHIFT_HOURS } from "@/lib/deviceAttendance";
 import { SHIFT_END } from "@/lib/attendance";
 
 // Everyone's IN/OUT moves for a day from the fingerprint device, with the time
@@ -90,22 +89,6 @@ export default function InOutPage() {
 
   return (
     <div className="fade-up">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Daily In / Out</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13, maxWidth: 760 }}>
-            From the fingerprint device. Each punch is the opposite of the person&apos;s previous one, across midnight, so an
-            overtime OUT at 2 AM belongs to the day the shift started. An IN with no punch for {MAX_SHIFT_HOURS} hours counts as a
-            missed OUT, and the next punch starts a new IN. Taps within {DUPLICATE_WINDOW_SECONDS / 60} minutes count once.
-            Doesn&apos;t change Mark Today or worked hours.
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link href="/attendance/device" className="btn btn-sm">Device Log</Link>
-          <button onClick={refresh} disabled={loading} className="btn btn-sm">{loading ? "Loading…" : "↻ Refresh"}</button>
-        </div>
-      </div>
-
       {error && <div className="card" style={{ padding: 12, marginBottom: 12, color: "#7C1F1F", fontWeight: 600, fontSize: 13 }}>{error}</div>}
 
       {data && (
@@ -129,9 +112,13 @@ export default function InOutPage() {
           </label>
           {data?.today && (
             <span style={{ color: "#888", fontSize: 12.5 }}>
-              As of the last sync{data.lastSyncAt ? ` at ${hhmm(data.lastSyncAt)}` : ""}. Punches since then arrive with the next one.
+              As of the last sync{data.lastSyncAt ? ` at ${hhmm(data.lastSyncAt)}` : ""}
             </span>
           )}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginLeft: "auto" }}>
+            <Link href="/attendance/device" className="btn btn-sm">Device Log</Link>
+            <button onClick={refresh} disabled={loading} className="btn btn-sm">{loading ? "Loading…" : "↻ Refresh"}</button>
+          </div>
         </div>
 
         {!data ? <div className="empty">Loading…</div> : shown.length === 0 ? (

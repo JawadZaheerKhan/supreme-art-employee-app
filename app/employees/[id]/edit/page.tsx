@@ -52,10 +52,9 @@ export default async function EditEmployee({ params }: { params: Promise<{ id: s
 
   return (
     <div>
-      <div style={{ marginBottom: 20 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
         <Link href={`/employees/${empId}`} className="btn btn-sm btn-back">← Back to Profile</Link>
-        <h1 style={{ fontSize: 22, fontWeight: 700, margin: "6px 0 4px" }}>Edit Employee</h1>
-        <p style={{ color: "#888", fontSize: 13 }}>{emp.employeeId} • {emp.firstName} {emp.lastName}</p>
+        <span style={{ fontSize: 14 }}><b>{emp.firstName} {emp.lastName}</b> <span style={{ color: "#888" }}>· {emp.employeeId}</span></span>
       </div>
       <EmployeeForm mode="edit" employeeId={empId} initial={initial} hide={{ salary: !access.editSalary, banking: !access.editBanking }} />
     </div>

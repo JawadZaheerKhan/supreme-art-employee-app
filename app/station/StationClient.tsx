@@ -87,8 +87,6 @@ export default function StationClient() {
 
   return (
     <div className="fade-up" style={{ maxWidth: 460, margin: "0 auto", textAlign: "center" }}>
-      <h1 style={{ fontSize: 26, fontWeight: 800, margin: "6px 0 4px" }}>🏭 Station Terminal</h1>
-
       {flash && (
         <div style={{ margin: "10px 0", padding: "10px 14px", borderRadius: 10, fontWeight: 700, fontSize: 14, color: "#fff", background: flash.color }}>
           ✓ {flash.msg}

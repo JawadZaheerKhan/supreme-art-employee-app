@@ -170,13 +170,7 @@ export default function EntryClient({ employees }: { employees: Emp[] }) {
 
   return (
     <div className="fade-up">
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, gap: 14, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>KPI &mdash; Monthly Entry</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>
-            Type the raw figures for each KPI; value, 🟢🟡🔴 status and score compute automatically.
-          </p>
-        </div>
+      <div className="no-print" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 12, gap: 14, flexWrap: "wrap" }}>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <Link href="/kpi/assign" className="btn">🔗 Assign</Link>
           {overall !== null && (

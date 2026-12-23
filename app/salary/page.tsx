@@ -186,13 +186,6 @@ export default function SalaryGeneratorPage() {
 
   return (
     <div className="fade-up">
-      <div style={{ marginBottom: 16 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Generate Salary Slips</h1>
-        <p style={{ color: "var(--text2)", fontSize: 13, marginTop: 4 }}>
-          Pick a month, select employees, and generate. Slips use each employee's salary structure from their profile.
-        </p>
-      </div>
-
       {/* Period + employee selector */}
       <div className="card" style={{ padding: "14px 16px", marginBottom: 14 }}>
         <div style={{ display: "grid", gridTemplateColumns: "180px 140px 1fr", gap: 12, alignItems: "end", marginBottom: 12 }}>
