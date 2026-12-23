@@ -1387,8 +1387,7 @@ a.od-line:hover { border-color: var(--brand); }
 
 /* ---------- Access Register (Admin → Access Register) — the Tracker app's grid: a row per section and
    button, a column per role, green EDIT / amber VIEW / red HIDDEN, click a box to step it on. ---------- */
-.acc-reg-dek { color: var(--text2); font-size: 13px; max-width: 78ch; margin: 4px 0 0; }
-.acc-reg-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+.acc-reg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 12px; color: var(--text2); margin-bottom: 12px; }
 .acc-reg-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .acc-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .acc-swatch.allow { background: var(--green-bg); border: 1px solid var(--green-border); }

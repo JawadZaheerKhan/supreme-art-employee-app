@@ -25,8 +25,7 @@ export default async function KpiEntryPage() {
   if (emps.length === 0) {
     return (
       <div className="fade-up">
-        <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>KPI &mdash; Monthly Entry</h1>
-        <div className="card" style={{ marginTop: 16, borderLeft: "4px solid var(--brand)" }}>
+        <div className="card" style={{ borderLeft: "4px solid var(--brand)" }}>
           <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 6 }}>No employees have a KPI template yet</div>
           <p style={{ fontSize: 13, color: "var(--text2)", margin: "0 0 12px" }}>
             Assign a template to at least one employee first, then come back to enter their monthly figures.

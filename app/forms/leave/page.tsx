@@ -21,10 +21,6 @@ export default async function LeaveFormPage() {
 
   return (
     <div className="fade-up">
-      <div className="no-print" style={{ marginBottom: 18 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Leave Application</h1>
-        <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>Apply for any leave type. Print blank for manual filling or submit digitally.</p>
-      </div>
       <ApplyLeaveClient employees={emps} leaveTypes={types} />
     </div>
   );

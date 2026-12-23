@@ -48,13 +48,10 @@ export default async function EmployeeTrackerPage({
 
   return (
     <div className="fade-up">
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, gap: 14, flexWrap: "wrap" }}>
-        <div>
+      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 14, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <Link href={`/kpi/reports?year=${year}`} className="btn btn-sm btn-back">← All reports</Link>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 0" }}>{emp.firstName} {emp.lastName}</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>
-            {emp.employeeId} · {tpl.code} · {tpl.title} · {tpl.department} · {tpl.kpis.length} KPIs
-          </p>
+          <span style={{ fontSize: 14 }}><b>{emp.firstName} {emp.lastName}</b> <span style={{ color: "#888" }}>· {emp.employeeId} · {tpl.code} · {tpl.title} · {tpl.department}</span></span>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <TrackerYearNav year={year} years={years} />

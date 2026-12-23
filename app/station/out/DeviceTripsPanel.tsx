@@ -1,9 +1,7 @@
 "use client";
 import { useState } from "react";
 import { LEAVE_STYLE, formatMins } from "@/lib/station";
-import { TRIP_CUTOFF } from "@/lib/deviceTrips";
 import type { DeviceTripTicket, TripDecision } from "@/lib/deviceTripsServer";
-import { SHIFT_END } from "@/lib/attendance";
 
 // Station → Who's Out → Device trips: mid-day punches from the fingerprint
 // device waiting for an admin to mark them Personal or Official. Only an
@@ -61,12 +59,6 @@ export default function DeviceTripsPanel({ tickets, error, loading, canEdit, onC
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <p style={{ color: "var(--text2)", fontSize: 13, margin: 0, maxWidth: 820 }}>
-        When someone at work punches the fingerprint device before {TRIP_CUTOFF} (Mon–Sat), they&apos;re stepping out, and their next punch
-        brings them back. Mark each one <b>Personal</b> (deducted from working hours) or <b>Official</b> (excused). Only then does it become a
-        Station trip and count, up to {SHIFT_END}, the same as at the gate. Punches arrive with each device sync, up to an hour late.
-      </p>
-
       {error && <div className="card" style={{ color: "#7C1F1F", fontWeight: 600, fontSize: 13 }}>{error}</div>}
       {msg && <div className="card" style={{ color: "#7C1F1F", fontWeight: 600, fontSize: 13 }}>{msg}</div>}
 

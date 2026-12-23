@@ -5,19 +5,10 @@ export const dynamic = "force-dynamic";
 
 export default function KpiLanding() {
   const groups = byDepartment();
-  const totalDesig = groups.reduce((n, g) => n + g.designations.length, 0);
-  const totalKpis = groups.reduce((n, g) => n + g.designations.reduce((m, d) => m + d.kpis.length, 0), 0);
 
   return (
     <div className="fade-up">
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, gap: 14, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>KPI &amp; Performance</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>
-            {totalDesig} designations · {totalKpis} KPIs. Enter each month&apos;s figures and the app
-            scores every role against its own formula.
-          </p>
-        </div>
+      <div className="no-print" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 12, gap: 14, flexWrap: "wrap" }}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Link href="/kpi/assign" className="btn">🔗 Assign Templates</Link>
           <Link href="/kpi/reports" className="btn">📊 Reports</Link>

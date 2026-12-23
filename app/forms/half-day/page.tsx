@@ -21,10 +21,6 @@ export default async function HalfDayFormPage() {
 
   return (
     <div className="fade-up">
-      <div className="no-print" style={{ marginBottom: 18 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Half-Day Leave Application</h1>
-        <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>Single-day, after 1 PM (per company policy). Print blank for manual filling or submit digitally.</p>
-      </div>
       <ApplyHalfDayClient employees={emps} halfDayTypeId={halfDayTypeId} />
     </div>
   );
