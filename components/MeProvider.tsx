@@ -37,7 +37,7 @@ const ALIVE_EVERY_MS = 15000;
 let leaving = false;
 function signedOutNow() {
   if (leaving || typeof window === "undefined") return;
-  if (window.location.pathname.startsWith("/login")) return;
+  if (/^\/(login|privacy)(\/|$)/.test(window.location.pathname)) return;   // open to everyone
   leaving = true;
   const next = window.location.pathname + window.location.search;
   window.location.replace("/api/auth/logout?reason=signed_out&next=" + encodeURIComponent(next));

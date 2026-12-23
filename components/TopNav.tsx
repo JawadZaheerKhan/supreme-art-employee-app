@@ -9,7 +9,7 @@ import { useFlowIndicator } from "@/components/useFlowIndicator";
 import MobileNav from "@/components/MobileNav";
 import { readNavMemory, clearPageState, type NavMemory } from "@/lib/usePageState";
 
-const HIDE_ON = ["/login"];
+const HIDE_ON = ["/login", "/privacy"];
 
 export default function TopNav() {
   const pathname = usePathname();

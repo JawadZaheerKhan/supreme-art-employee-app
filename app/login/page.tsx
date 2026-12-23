@@ -68,6 +68,7 @@ export default function LoginPage() {
 
       <p style={{ color: "var(--text2)", fontSize: 12, marginTop: 18, lineHeight: 1.5 }}>
         Access is restricted to approved accounts. If you cannot get in, ask an administrator to add your Google email.
+        {" "}<a href="/privacy" style={{ color: "inherit" }}>Privacy policy</a>
       </p>
     </AuthShell>
   );

@@ -13,7 +13,7 @@ import { scrollActiveIntoView } from "@/components/TopNav";
 // pages that don't (Attendance, Salary, /store/*, Profile modules that
 // don't have Employees access, etc.).
 
-const HIDE_ON = ["/login"];
+const HIDE_ON = ["/login", "/privacy"];
 
 export default function Sidebar() {
   const pathname = usePathname();

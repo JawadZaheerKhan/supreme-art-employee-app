@@ -4,6 +4,7 @@ const COOKIE_NAME = "sae_session";
 
 const PUBLIC_PATHS = [
   "/login",
+  "/privacy",   // linked from Google's sign-in screen
 ];
 
 const PUBLIC_API_PREFIXES = [
