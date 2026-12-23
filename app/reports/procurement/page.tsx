@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { purchaseOrders, grns, demands } from "@/lib/schema";
 import {
-  ensureProcurementTables, parseItems, computePoReceipts, docNoLabel, parseInspection, posByDemand, grrInvoicePending, fmtDate,
+  ensureProcurementTables, parseItems, computePoReceipts, matchGrnLines, docNoLabel, parseInspection, posByDemand, grrInvoicePending, fmtDate,
   type PoItem, type GrnItem, type DemandItem,
 } from "@/lib/procurement";
 import { loadDeletedPos, deletedPoText } from "@/lib/procurementTrace";
@@ -14,7 +14,6 @@ export const dynamic = "force-dynamic";
 type SP = { from?: string; to?: string };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-const normDesc = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 const day = (d: unknown) => String(d ?? "").slice(0, 10);
 
 export default async function ProcurementReportPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -57,23 +56,16 @@ export default async function ProcurementReportPage({ searchParams }: { searchPa
     const poItems = parseItems<PoItem>(p.items);
     const receipts = computePoReceipts(poItems, poGrns.flatMap(g => parseItems<GrnItem>(g.items)));
 
-    // Which GRR(s) received each PO line (match by poSrNo, else by description).
-    const srByDesc = new Map<string, number>();
-    for (const it of poItems) {
-      const d = normDesc(it.description || it.item || "");
-      if (d && !srByDesc.has(d)) srByDesc.set(d, it.srNo);
-    }
+    // Which GRR(s) received each PO line, matched the same way as the receipts above.
+    const grnLines = poGrns.flatMap(g => parseItems<GrnItem>(g.items).map(it => ({ g, it })));
+    const matched = matchGrnLines(poItems, grnLines.map(l => l.it));
     const grnsBySr = new Map<number, Map<number, GrrRef>>();
-    for (const g of poGrns) {
-      const ref = grnRef(g);
-      for (const it of parseItems<GrnItem>(g.items)) {
-        let sr = it.poSrNo;
-        if (sr == null) sr = srByDesc.get(normDesc(it.item || ""));
-        if (sr == null) continue;
-        if (!grnsBySr.has(sr)) grnsBySr.set(sr, new Map());
-        grnsBySr.get(sr)!.set(g.id, ref);
-      }
-    }
+    grnLines.forEach(({ g }, i) => {
+      const sr = matched[i]?.srNo;
+      if (sr == null) return;
+      if (!grnsBySr.has(sr)) grnsBySr.set(sr, new Map());
+      grnsBySr.get(sr)!.set(g.id, grnRef(g));
+    });
 
     const base = {
       supplier: p.supplierName || "",
