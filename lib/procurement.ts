@@ -431,10 +431,14 @@ export function computePoReceipts(poItems: PoItem[], grnItems: GrnItem[]): PoLin
   }
   return poItems.map(p => {
     const ordered = qtyToNum(p.quantity);
-    const received = round3(recBySr.get(p.srNo) || 0);
+    const receivedRaw = recBySr.get(p.srNo) || 0;
+    const received = round3(receivedRaw);
     const hasReceipt = hitBySr.get(p.srNo) || false;
-    const remaining = ordered == null ? null : Math.max(0, round3(ordered - received));
-    const fulfilled = ordered == null ? hasReceipt : received >= ordered - 1e-9;
+    const remaining = ordered == null ? null : Math.max(0, round3(ordered - receivedRaw));
+    // Fully received when nothing is left to 3 decimals. Comparing the rounded
+    // received total with the unrounded ordered qty left 3605.8064 kg ordered
+    // vs 3605.8064 kg received short by 0.0004 kg, so the PO stuck at partial.
+    const fulfilled = ordered == null ? hasReceipt : remaining === 0;
     return {
       srNo: p.srNo, description: p.description || p.item || "", uom: p.uom || "",
       orderedRaw: p.quantity || "", ordered, received, hasReceipt, remaining, fulfilled,
