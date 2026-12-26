@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { db } from "@/lib/db";
 import { employees, attendance } from "@/lib/schema";
 import { and, gte, lte } from "drizzle-orm";
@@ -52,13 +51,6 @@ export default async function AttendanceHistoryPage({ searchParams }: { searchPa
 
   return (
     <div className="fade-up">
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Monthly Attendance Register</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>One row per employee, one column per day, totals on the right.</p>
-        </div>
-        <Link href="/attendance" className="btn btn-primary">＋ Mark Today</Link>
-      </div>
       <MonthlyRegisterClient
         year={year}
         month={month}

@@ -121,20 +121,6 @@ export default function DeviceLogPage() {
 
   return (
     <div className="fade-up">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Device Log</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>
-            Punches received from the fingerprint device. Reloads after each sync
-            {loadedAt ? ` · updated ${span(Math.max(0, Math.round((now - loadedAt) / 1000)))} ago` : ""}.
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link href="/attendance/device/users" className="btn btn-sm">Link device users</Link>
-          <button onClick={load} className="btn btn-sm">↻ Refresh</button>
-        </div>
-      </div>
-
       {error && (
         <div className="card" style={{ padding: 12, marginBottom: 12, color: "#7C1F1F", fontWeight: 600, fontSize: 13 }}>{error}</div>
       )}
@@ -198,7 +184,12 @@ export default function DeviceLogPage() {
           <span style={{ color: "#888", fontSize: 12.5 }}>
             {log ? `${log.dayTotal} punch${log.dayTotal === 1 ? "" : "es"} on this day · ${log.storedTotal.toLocaleString()} stored in total` : "Loading…"}
             {log && log.dayTotal > log.punches.length ? ` · showing latest ${log.punches.length}` : ""}
+            {loadedAt ? ` · updated ${span(Math.max(0, Math.round((now - loadedAt) / 1000)))} ago` : ""}
           </span>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginLeft: "auto" }}>
+            <Link href="/attendance/device/users" className="btn btn-sm">Link device users</Link>
+            <button onClick={load} className="btn btn-sm">↻ Refresh</button>
+          </div>
         </div>
 
         {log && log.punches.length === 0 ? (

@@ -19,11 +19,6 @@ export default async function ReportsLanding() {
   const canActivity    = can("reports.activity");
   return (
     <div className="fade-up">
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Reports</h1>
-        <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>Browse, filter, print and export historical data.</p>
-      </div>
-
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18 }}>
         {canAttendance && (
           <ReportCard

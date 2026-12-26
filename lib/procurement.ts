@@ -412,30 +412,77 @@ export interface PoLineReceipt {
   fulfilled: boolean;        // line considered fully received
 }
 
+/**
+ * The PO line each GRN line fulfils (undefined when it's on no PO line).
+ *
+ * A GRN line's poSrNo is trusted when that PO line exists and has the same
+ * description, or when no PO line has the GRN line's description (an item
+ * renamed on the GRR). Otherwise the line is matched by description: a PO edited
+ * after its GRR leaves poSrNo pointing at the wrong line or at none, and a row
+ * retyped on the GRR form keeps the poSrNo of the row it replaced. When a PO
+ * lists the same description twice, each receipt goes to the first such line not
+ * yet fully received, so 603 + 1500 plates fill both lines, not the first twice.
+ *
+ * @param receivedBefore qty already received per PO line srNo by earlier GRNs
+ */
+export function matchGrnLines(poItems: PoItem[], grnItems: GrnItem[], receivedBefore?: Map<number, number>): (PoItem | undefined)[] {
+  const bySr = new Map(poItems.map(p => [p.srNo, p]));
+  const byDesc = new Map<string, PoItem[]>();
+  for (const p of poItems) {
+    const d = normDesc(p.description || p.item || "");
+    if (!d) continue;
+    const list = byDesc.get(d);
+    if (list) list.push(p); else byDesc.set(d, [p]);
+  }
+  const received = new Map(receivedBefore ?? []);
+  const out: (PoItem | undefined)[] = new Array(grnItems.length).fill(undefined);
+  const take = (i: number, p: PoItem) => {
+    out[i] = p;
+    const n = qtyToNum(grnItems[i].quantity);
+    if (n != null) received.set(p.srNo, (received.get(p.srNo) || 0) + n);
+  };
+  // Trusted links first, so a matched-by-name duplicate doesn't take their line.
+  const byName: number[] = [];
+  grnItems.forEach((g, i) => {
+    const same = byDesc.get(normDesc(g.item || "")) ?? [];
+    const linked = g.poSrNo != null ? bySr.get(g.poSrNo) : undefined;
+    if (linked && (!same.length || same.includes(linked))) take(i, linked);
+    else if (same.length) byName.push(i);
+  });
+  for (const i of byName) {
+    const same = byDesc.get(normDesc(grnItems[i].item || ""))!;
+    const open = same.find(p => {
+      const ordered = qtyToNum(p.quantity);
+      const got = received.get(p.srNo) || 0;
+      return ordered == null ? got === 0 : round3(ordered - got) > 0;
+    });
+    take(i, open ?? same[0]);
+  }
+  return out;
+}
+
 // Reconcile PO lines against every GRN line raised for that PO.
 export function computePoReceipts(poItems: PoItem[], grnItems: GrnItem[]): PoLineReceipt[] {
   const recBySr = new Map<number, number>();
   const hitBySr = new Map<number, boolean>();
-  // Fallback matcher for legacy GRN lines that predate poSrNo: match by name.
-  const srByDesc = new Map<string, number>();
-  for (const p of poItems) {
-    const d = normDesc(p.description || p.item || "");
-    if (d && !srByDesc.has(d)) srByDesc.set(d, p.srNo);
-  }
-  for (const g of grnItems) {
-    let sr = g.poSrNo;
-    if (sr == null) sr = srByDesc.get(normDesc(g.item || ""));
-    if (sr == null) continue; // standalone / unmatched receipt line
+  const matched = matchGrnLines(poItems, grnItems);
+  grnItems.forEach((g, i) => {
+    const sr = matched[i]?.srNo;
+    if (sr == null) return; // standalone / unmatched receipt line
     hitBySr.set(sr, true);
     const n = qtyToNum(g.quantity);
     if (n != null) recBySr.set(sr, (recBySr.get(sr) || 0) + n);
-  }
+  });
   return poItems.map(p => {
     const ordered = qtyToNum(p.quantity);
-    const received = round3(recBySr.get(p.srNo) || 0);
+    const receivedRaw = recBySr.get(p.srNo) || 0;
+    const received = round3(receivedRaw);
     const hasReceipt = hitBySr.get(p.srNo) || false;
-    const remaining = ordered == null ? null : Math.max(0, round3(ordered - received));
-    const fulfilled = ordered == null ? hasReceipt : received >= ordered - 1e-9;
+    const remaining = ordered == null ? null : Math.max(0, round3(ordered - receivedRaw));
+    // Fully received when nothing is left to 3 decimals. Comparing the rounded
+    // received total with the unrounded ordered qty left 3605.8064 kg ordered
+    // vs 3605.8064 kg received short by 0.0004 kg, so the PO stuck at partial.
+    const fulfilled = ordered == null ? hasReceipt : remaining === 0;
     return {
       srNo: p.srNo, description: p.description || p.item || "", uom: p.uom || "",
       orderedRaw: p.quantity || "", ordered, received, hasReceipt, remaining, fulfilled,

@@ -159,16 +159,6 @@ export default function DeviceUsersPage() {
 
   return (
     <div className="fade-up">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Device Users</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>
-            Link each person enrolled on the fingerprint device to their employee record. Past punches follow the link.
-          </p>
-        </div>
-        <Link href="/attendance/device" className="btn btn-back">← Device Log</Link>
-      </div>
-
       {!canEdit && <ViewOnlyNotice />}
       {error && <div className="card" style={{ padding: 12, marginBottom: 12, color: "#7C1F1F", fontWeight: 600, fontSize: 13 }}>{error}</div>}
 
@@ -194,6 +184,7 @@ export default function DeviceUsersPage() {
             Punched in last 30 days
           </label>
           <span style={{ color: "#888", fontSize: 12.5 }}>{rows.length} shown</span>
+          <Link href="/attendance/device" className="btn btn-sm btn-back" style={{ marginLeft: "auto" }}>← Device Log</Link>
         </div>
 
         {!loaded ? <div className="empty">Loading…</div> : rows.length === 0 ? (

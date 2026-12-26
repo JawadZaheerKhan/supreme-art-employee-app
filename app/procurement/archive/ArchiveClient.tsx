@@ -62,10 +62,6 @@ export default function ArchiveClient({ items, kinds, canRestore, canPurge, kind
           ))}
         </div>
       )}
-      <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
-        A deleted demand, PO or GRR comes here whole. <b>Restore</b> puts it back on its list as it was{canPurge ? "; only you (Super Admin) can delete it for good" : "; only the Super Admin can delete it for good"}.
-        {items.some(a => a.erased) && <> Rows marked <i>Erased</i> were deleted before the Archive existed: the document itself is gone, so they can&apos;t be restored — what&apos;s shown is what the Activity Log kept.</>}
-      </p>
 
       <div className="card fit-card">
         <table className="m-cards mt-4">

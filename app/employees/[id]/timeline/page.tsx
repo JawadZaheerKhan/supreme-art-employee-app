@@ -28,13 +28,10 @@ export default async function EmployeeTimelinePage({ params }: { params: Promise
 
   return (
     <div className="fade-up">
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16, gap: 14, flexWrap: "wrap" }}>
-        <div>
+      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, gap: 14, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <Link href={`/employees/${emp.id}`} className="btn btn-sm btn-back">← Back to Profile</Link>
-          <h1 style={{ fontSize: 22, fontWeight: 700, margin: "4px 0 0" }}>🕘 Timeline — {emp.firstName} {emp.lastName}</h1>
-          <p style={{ color: "#888", marginTop: 4, fontSize: 13 }}>
-            {emp.employeeId} · {emp.designation || "—"} · every change made to this employee, newest first (last {rows.length}).
-          </p>
+          <span style={{ fontSize: 14 }}><b>{emp.firstName} {emp.lastName}</b> <span style={{ color: "#888" }}>· {emp.employeeId} · {emp.designation || "—"}</span></span>
         </div>
         <Link href="/reports/activity" className="btn">🗂 Full Activity Log</Link>
       </div>

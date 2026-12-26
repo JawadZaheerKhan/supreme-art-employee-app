@@ -226,22 +226,6 @@ export default function VehiclesClient({ drivers, readOnly, canDelete = false }:
         .oil-due { display: inline-block; padding: 5px 11px; border-radius: 8px; border: 2px solid #CA8A04; font-weight: 800; font-size: 12px; animation: oilBlink 1s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .oil-due { animation: none; background: #FACC15; color: #422006; } }
       `}</style>
-      <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
-        <div>
-          <p style={{ color: "#888", margin: 0, fontSize: 13 }}>
-            Every vehicle that has a log book. A vehicle needs a PIN, and a driver from the pool or its own, before it can go out at the gate. Retiring one keeps its journeys readable.
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {!readOnly && !poolOpen && (
-            <button className="btn btn-sm" onClick={() => { setPoolOpen(true); setErr(""); }}>🧍 Drivers</button>
-          )}
-          {!readOnly && !formOpen && (
-            <button className="btn btn-sm btn-primary" onClick={openAdd}>+ Add vehicle</button>
-          )}
-        </div>
-      </div>
-
       {err && (
         <div className="card" style={{ borderColor: "#DC2626", color: "#DC2626", marginBottom: 14, fontSize: 13 }}>{err}</div>
       )}
@@ -364,11 +348,19 @@ export default function VehiclesClient({ drivers, readOnly, canDelete = false }:
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 8 }}>
         <h2 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>On the list</h2>
-        {retiredCount > 0 && (
-          <button className="btn btn-sm" onClick={() => setShowRetired(s => !s)}>
-            {showRetired ? "Hide retired" : `Show retired (${retiredCount})`}
-          </button>
-        )}
+        <div className="no-print" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {retiredCount > 0 && (
+            <button className="btn btn-sm" onClick={() => setShowRetired(s => !s)}>
+              {showRetired ? "Hide retired" : `Show retired (${retiredCount})`}
+            </button>
+          )}
+          {!readOnly && !poolOpen && (
+            <button className="btn btn-sm" onClick={() => { setPoolOpen(true); setErr(""); }}>🧍 Drivers</button>
+          )}
+          {!readOnly && !formOpen && (
+            <button className="btn btn-sm btn-primary" onClick={openAdd}>+ Add vehicle</button>
+          )}
+        </div>
       </div>
 
       <div className="card" style={{ padding: 0, overflow: "auto" }}>

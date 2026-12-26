@@ -22,7 +22,7 @@
 // lib/ownerDashboard.ts), which keeps the arithmetic testable on its own.
 import { parsePrItems } from "./purchase";
 import {
-  parseItems, parseInspection, withValueCategories, checklistCategory, qtyToNum, docNoLabel, poDiscountInput, poLineDiscountShare,
+  parseItems, parseInspection, withValueCategories, checklistCategory, qtyToNum, docNoLabel, poDiscountInput, poLineDiscountShare, matchGrnLines,
   type PoItem, type GrnItem, type GrrChecklist,
 } from "./procurement";
 
@@ -96,7 +96,6 @@ function lineMoney(qty: number, it: Pick<PoItem, "quantity" | "rate" | "tax" | "
   const lineDiscount = poLineDiscountShare(it);
   return { rate, taxPct, lineDiscount, net: (gross + gross * taxPct / 100) * (1 - lineDiscount) };
 }
-const normDesc = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 const num = (x: number) => x.toLocaleString("en-US", { maximumFractionDigits: 3 });
 
 // A PO line's value as the Supplier Directory shows it: qty × rate, plus tax. Null when the rate or the
@@ -190,19 +189,16 @@ export function procurementExpenses(
     const poNet = poItems.reduce((s, it) => s + lineMoney(qtyToNum(it.quantity) ?? 0, it).net, 0);
     const discount = Number(po.discount) || 0;
     const factor = poNet > 0 ? Math.max(0, poNet - discount) / poNet : 1;
-    const bySr = new Map(poItems.map(p => [p.srNo, p]));
-    const byDesc = new Map<string, PoItem>();
-    for (const p of poItems) {
-      const d = normDesc(p.description || p.item || "");
-      if (d && !byDesc.has(d)) byDesc.set(d, p);
-    }
+    // Which PO line each GRR line fulfils, given what earlier GRRs of this PO already received.
+    const before = new Map(poItems.map(p => [p.srNo, receivedSoFar.get(`${po.id}|${p.srNo}`) ?? 0]));
+    const matched = matchGrnLines(poItems, items, before);
 
     const labels = ins.categories.map(id => checklistCategory(checklist, id)?.label ?? id);
     const cats = labels.length ? labels : [UNCATEGORISED];
 
     for (const [idx, it] of items.entries()) {
       const description = it.item || "";
-      const pl = (it.poSrNo != null ? bySr.get(it.poSrNo) : undefined) ?? byDesc.get(normDesc(description));
+      const pl = matched[idx];
       if (!pl) { skip(SKIP.grrNotOnPo, description); continue; }
       const qty = qtyToNum(it.quantity);
       if (qty == null) { skip(SKIP.grrBadQty, description); continue; }
